@@ -30,5 +30,8 @@ type Command struct {
 	// оффер создаётся без перелётов.
 	Flights []FlightInput
 
+	// Hotels — Отели для нового оффера в порядке запроса.
+	Hotels []helpers.OfferHotelInput
+
 	CurrentUserUUID uuid.UUID
 }

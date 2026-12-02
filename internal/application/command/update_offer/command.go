@@ -31,5 +31,8 @@ type Command struct {
 	// изменилась только цена, обновляет только её.
 	Flights *[]FlightInput
 
+	// Hotels — nil сохраняет прежний набор, пустой срез удаляет все позиции.
+	Hotels *[]helpers.OfferHotelInput
+
 	CurrentUserUUID uuid.UUID
 }

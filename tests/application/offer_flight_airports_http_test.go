@@ -96,7 +96,7 @@ func TestOffersHTTP_GetPublicOffer_SameAirportObjects(t *testing.T) {
 	e.createFlight(t, timeFlight(timeSegment("UUEE", "2026-05-14T10:00:00", "LTFM", "2026-05-14T14:00:00")))
 	published := *e.offers.found
 	published.Status = offer.StatusPublished
-	publicUC := getpublishedoffer.NewHandler(&stubOfferRepo{found: &published}, e.flights, &stubAirlineRepo{}, airports)
+	publicUC := getpublishedoffer.NewHandler(&stubOfferRepo{found: &published}, e.flights, stubOfferHotelFinder{}, &stubAirlineRepo{}, airports)
 	r := newOffersTestRouter(newTestJWTService(t), e.offers, stubUserFinder{}, publicUC, e.flights)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/public/offers/"+e.offerID.String(), nil)

@@ -11,6 +11,7 @@ import (
 // Result is the application-layer view of a single offer returned to
 // the presentation layer.
 type Result struct {
+	Hotels      []helpers.HotelResult
 	ID          int
 	UUID        uuid.UUID
 	Title       string

@@ -8,6 +8,7 @@ import (
 	"api/internal/application/txmanager"
 	"api/internal/domain/offer"
 	"api/internal/domain/offer/flight"
+	"api/internal/domain/offer/hotel"
 	"api/internal/domain/user"
 )
 
@@ -34,15 +35,17 @@ type UseCase interface {
 type Handler struct {
 	offerManager       *offer.Manager
 	offerFlightManager *flight.Manager
+	offerHotelManager  *hotel.Manager
 	userFinder         *user.Finder
 	txManager          txmanager.TxManager
 }
 
 // NewHandler constructs the handler.
-func NewHandler(offerManager *offer.Manager, offerFlightManager *flight.Manager, userFinder *user.Finder, txManager txmanager.TxManager) *Handler {
+func NewHandler(offerManager *offer.Manager, offerFlightManager *flight.Manager, offerHotelManager *hotel.Manager, userFinder *user.Finder, txManager txmanager.TxManager) *Handler {
 	return &Handler{
 		offerManager:       offerManager,
 		offerFlightManager: offerFlightManager,
+		offerHotelManager:  offerHotelManager,
 		userFinder:         userFinder,
 		txManager:          txManager,
 	}
@@ -63,6 +66,14 @@ func (h *Handler) Handle(ctx context.Context, cmd Command) (Result, error) {
 		}
 	}
 
+	var hotels []hotel.Input
+	if cmd.Hotels != nil {
+		hotels, err = helpers.BuildOfferHotels(*cmd.Hotels)
+		if err != nil {
+			return Result{}, apperror.FromDomainError(err)
+		}
+	}
+
 	var result Result
 	err = h.txManager.WithinTx(ctx, func(txCtx context.Context) error {
 		offer, err := h.offerManager.Update(txCtx, cmd.UUID, cmd.Title, cmd.Description, cmd.Status, actor)
@@ -71,6 +82,11 @@ func (h *Handler) Handle(ctx context.Context, cmd Command) (Result, error) {
 		}
 		if cmd.Flights != nil {
 			if err := h.offerFlightManager.ReplaceForOffer(txCtx, offer.ID, flights); err != nil {
+				return err
+			}
+		}
+		if cmd.Hotels != nil {
+			if err := h.offerHotelManager.SaveForOffer(txCtx, offer.ID, offer.AgencyID, hotels); err != nil {
 				return err
 			}
 		}

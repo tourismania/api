@@ -11,6 +11,7 @@ import (
 	"api/internal/domain/agency"
 	"api/internal/domain/offer"
 	"api/internal/domain/offer/flight"
+	offerhotel "api/internal/domain/offer/hotel"
 	"api/internal/domain/user"
 	createuserhttp "api/internal/presentation/http/api/v1/user/create"
 	getmehttp "api/internal/presentation/http/api/v1/user/get_me"
@@ -179,6 +180,8 @@ func Build(ctx context.Context, cfg *Config) (*Container, error) {
 	// flight writes commit/roll back together across the two repositories.
 	offerFlightRepo := pgrepo.NewOfferFlightRepository(queries)
 	offerFlightManager := flight.NewManager(offerFlightRepo, airportRepo, airlineRepo)
+	offerHotelRepo := pgrepo.NewOfferHotelRepository(queries)
+	offerHotelManager := offerhotel.NewManager(offerHotelRepo, hotelRepo)
 	txManager := pgtxmanager.New(pool)
 
 	countryRepo := pgrepo.NewCountryRepository(pool)
@@ -209,12 +212,12 @@ func Build(ctx context.Context, cfg *Config) (*Container, error) {
 	deactivateAgencyApp := deactivateagencycmd.NewHandler(agencyManager)
 	activateAgencyApp := activateagencycmd.NewHandler(agencyManager)
 	getMeApp := getmeq.NewHandler(userRepo, agencyRepo, rightsDescriber)
-	createOfferApp := createoffercmd.NewHandler(offerManager, offerFlightManager, userFinder, txManager)
-	updateOfferApp := updateoffercmd.NewHandler(offerManager, offerFlightManager, userFinder, txManager)
+	createOfferApp := createoffercmd.NewHandler(offerManager, offerFlightManager, offerHotelManager, userFinder, txManager)
+	updateOfferApp := updateoffercmd.NewHandler(offerManager, offerFlightManager, offerHotelManager, userFinder, txManager)
 	deleteOfferApp := deleteoffercmd.NewHandler(offerManager, userFinder)
-	getOfferApp := getofferq.NewHandler(offerManager, offerFlightRepo, airlineRepo, airportRepo, userFinder)
+	getOfferApp := getofferq.NewHandler(offerManager, offerFlightRepo, offerHotelRepo, airlineRepo, airportRepo, userFinder)
 	listOffersApp := listoffersq.NewHandler(offerRepo, userFinder)
-	getPublishedOfferApp := getpublishedofferq.NewHandler(offerRepo, offerFlightRepo, airlineRepo, airportRepo)
+	getPublishedOfferApp := getpublishedofferq.NewHandler(offerRepo, offerFlightRepo, offerHotelRepo, airlineRepo, airportRepo)
 
 	// Validation.
 	validate := validator.New(validator.WithRequiredStructEnabled())

@@ -318,16 +318,16 @@ func newOffersTestRouterWithDirectories(jwtSvc *auth.Service, offers *stubOfferR
 	offerFlightManager := flight.NewManager(flights, airports, airlines)
 	userFinder := user.NewFinder(users)
 
-	createApp := createoffer.NewHandler(offerManager, offerFlightManager, userFinder, noopTxManager{})
+	createApp := createoffer.NewHandler(offerManager, offerFlightManager, nil, userFinder, noopTxManager{})
 	createH := createofferhttp.NewHandler(createApp, validate)
 
 	listApp := listoffers.NewHandler(offers, userFinder)
 	listH := listoffershttp.NewHandler(listApp, validate)
 
-	updateApp := updateoffer.NewHandler(offerManager, offerFlightManager, userFinder, noopTxManager{})
+	updateApp := updateoffer.NewHandler(offerManager, offerFlightManager, nil, userFinder, noopTxManager{})
 	updateH := updateofferhttp.NewHandler(updateApp, validate)
 
-	getApp := getoffer.NewHandler(offerManager, flights, airlines, airports, userFinder)
+	getApp := getoffer.NewHandler(offerManager, flights, stubOfferHotelFinder{}, airlines, airports, userFinder)
 	getH := getofferhttp.NewHandler(getApp)
 
 	publicH := getpublishedofferhttp.NewHandler(publicUC)

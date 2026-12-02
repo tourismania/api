@@ -29,7 +29,7 @@ func TestCreateOffer_WithValidFlights_ReplacesFlightsForNewOffer(t *testing.T) {
 	mgr := offer.NewManager(offers, agencies)
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	res, err := h.Handle(context.Background(), createoffer.Command{
 		Title:       "Title",
@@ -54,7 +54,7 @@ func TestCreateOffer_NoFlights_DoesNotCallReplace(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:           "Title",
@@ -71,7 +71,7 @@ func TestCreateOffer_InvalidFlightStructure_ReturnsValidationError_NeverStoresOf
 	offers := &mockOfferRepo{storeID: 1}
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightMgr := flight.NewManager(&mockOfferFlightRepo{}, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:       "Title",
@@ -92,7 +92,7 @@ func TestCreateOffer_UnknownAirport_ReturnsValidationError(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	airports := &mockAirportRepo{findByICAOsAirports: []airport.Airport{}}
 	flightMgr := flight.NewManager(&mockOfferFlightRepo{}, airports, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:       "Title",
@@ -113,7 +113,7 @@ func TestCreateOffer_WithValidFlights_StoresParsedPrice(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:  "Title",
@@ -135,7 +135,7 @@ func TestCreateOffer_WithManagerComment_StoresComment(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:  "Title",
@@ -157,7 +157,7 @@ func TestCreateOffer_ManagerCommentControlChar_ReturnsFieldError_NeverStoresOffe
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:  "Title",
@@ -187,7 +187,7 @@ func TestCreateOffer_InvalidPriceOrCurrency_ReturnsValidationError_NeverStoresOf
 		offers := &mockOfferRepo{storeID: 1}
 		mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 		flightMgr := flight.NewManager(&mockOfferFlightRepo{}, &mockAirportRepo{}, &mockAirlineRepo{})
-		h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+		h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 		_, err := h.Handle(context.Background(), createoffer.Command{
 			Title:  "Title",
@@ -209,7 +209,7 @@ func TestCreateOffer_WithCabinClasses_StoresClassesEmptyStaysEmpty(t *testing.T)
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:  "Title",
@@ -236,7 +236,7 @@ func TestCreateOffer_CabinClassInvalid_ReturnsFieldError_NeverStoresOffer(t *tes
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:  "Title",
@@ -262,7 +262,7 @@ func TestCreateOffer_WithFlightNumbers_StoresNumbersEmptyStaysEmpty(t *testing.T
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:  "Title",
@@ -287,7 +287,7 @@ func TestCreateOffer_ChronologyInvalidByRealMoments_ReturnsValidationError(t *te
 	flightRepo := &mockOfferFlightRepo{}
 	mgr := offer.NewManager(&mockOfferRepo{storeID: 1}, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightMgr := flight.NewManager(flightRepo, tzAirports(), &mockAirlineRepo{})
-	h := createoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 	dep := time.Date(2026, 5, 14, 10, 0, 0, 0, time.UTC)
 
 	_, err := h.Handle(context.Background(), createoffer.Command{

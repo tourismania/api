@@ -39,6 +39,7 @@ type AirportFinder = helpers.AirportFinder
 // Handler fetches a single offer and only ever returns it if published —
 // draft/ready offers are reported as not found, regardless of agency.
 type Handler struct {
+	hotels   helpers.HotelFinder
 	offers   OfferFinder
 	flights  FlightFinder
 	airlines AirlineFinder
@@ -46,8 +47,8 @@ type Handler struct {
 }
 
 // NewHandler constructs the handler.
-func NewHandler(offers OfferFinder, flights FlightFinder, airlines AirlineFinder, airports AirportFinder) *Handler {
-	return &Handler{offers: offers, flights: flights, airlines: airlines, airports: airports}
+func NewHandler(offers OfferFinder, flights FlightFinder, hotels helpers.HotelFinder, airlines AirlineFinder, airports AirportFinder) *Handler {
+	return &Handler{offers: offers, flights: flights, hotels: hotels, airlines: airlines, airports: airports}
 }
 
 // Handle satisfies UseCase.
@@ -73,7 +74,13 @@ func (h *Handler) Handle(ctx context.Context, q Query) (Result, error) {
 		return Result{}, err
 	}
 
+	hotels, err := h.hotels.FindByOfferID(ctx, found.ID)
+	if err != nil {
+		return Result{}, fmt.Errorf("find offer hotels: %w", err)
+	}
+
 	return Result{
+		Hotels:      helpers.ToHotelResults(hotels),
 		ID:          found.ID,
 		UUID:        found.UUID,
 		Title:       found.Title,
