@@ -63,6 +63,7 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 		CreatedAt:   res.CreatedAt,
 		UpdatedAt:   res.UpdatedAt,
 		Flights:     toFlightResponses(res.Flights),
+		Hotels:      offerhttp.ToHotelResponses(res.Hotels),
 	})
 }
 

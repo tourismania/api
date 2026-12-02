@@ -41,6 +41,7 @@ type AirportFinder = helpers.AirportFinder
 // checked by the domain offer.Manager.FindOwned — the same method the
 // write use-cases use — so the comparison exists in exactly one place.
 type Handler struct {
+	hotels       helpers.HotelFinder
 	offerManager *offer.Manager
 	flights      FlightFinder
 	airlines     AirlineFinder
@@ -49,8 +50,8 @@ type Handler struct {
 }
 
 // NewHandler constructs the handler.
-func NewHandler(offerManager *offer.Manager, flights FlightFinder, airlines AirlineFinder, airports AirportFinder, userFinder *user.Finder) *Handler {
-	return &Handler{offerManager: offerManager, flights: flights, airlines: airlines, airports: airports, userFinder: userFinder}
+func NewHandler(offerManager *offer.Manager, flights FlightFinder, hotels helpers.HotelFinder, airlines AirlineFinder, airports AirportFinder, userFinder *user.Finder) *Handler {
+	return &Handler{offerManager: offerManager, flights: flights, hotels: hotels, airlines: airlines, airports: airports, userFinder: userFinder}
 }
 
 // Handle satisfies UseCase.
@@ -78,7 +79,13 @@ func (h *Handler) Handle(ctx context.Context, q Query) (Result, error) {
 		return Result{}, err
 	}
 
+	hotels, err := h.hotels.FindByOfferID(ctx, offer.ID)
+	if err != nil {
+		return Result{}, fmt.Errorf("find offer hotels: %w", err)
+	}
+
 	return Result{
+		Hotels:      helpers.ToHotelResults(hotels),
 		ID:          offer.ID,
 		UUID:        offer.UUID,
 		Title:       offer.Title,

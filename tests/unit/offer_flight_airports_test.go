@@ -96,7 +96,7 @@ func TestGetOffer_FlightsIncludeAirportsAndZonedDurations(t *testing.T) {
 	o := offer.Offer{ID: 1, UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: &o}, &mockAgencyRepo{})
 	airports := airportCardAirports()
-	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: airportCardFlights()}, &mockAirlineRepo{}, airports, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: airportCardFlights()}, stubOfferHotelFinder{}, &mockAirlineRepo{}, airports, userRecordWithAgency(7))
 
 	res, err := h.Handle(context.Background(), getoffer.Query{UUID: o.UUID, CurrentUserUUID: uuid.New()})
 
@@ -119,7 +119,7 @@ func TestGetOffer_AirportMissing_ReturnsUnexpectedError(t *testing.T) {
 	o := offer.Offer{ID: 1, UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: &o}, &mockAgencyRepo{})
 	airports := &mockAirportRepo{findByICAOsAirports: []airport.Airport{}}
-	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: airportCardFlights()}, &mockAirlineRepo{}, airports, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: airportCardFlights()}, stubOfferHotelFinder{}, &mockAirlineRepo{}, airports, userRecordWithAgency(7))
 
 	_, err := h.Handle(context.Background(), getoffer.Query{UUID: o.UUID, CurrentUserUUID: uuid.New()})
 
@@ -130,7 +130,7 @@ func TestGetOffer_AirportMissing_ReturnsUnexpectedError(t *testing.T) {
 func TestGetPublishedOffer_FlightsIncludeAirportsAndZonedDurations(t *testing.T) {
 	o := &offer.Offer{ID: 1, UUID: uuid.New(), AgencyID: 7, Status: offer.StatusPublished}
 	airports := airportCardAirports()
-	h := getpublishedoffer.NewHandler(stubOfferFinder{offer: o}, stubFlightFinder{flights: airportCardFlights()}, &mockAirlineRepo{}, airports)
+	h := getpublishedoffer.NewHandler(stubOfferFinder{offer: o}, stubFlightFinder{flights: airportCardFlights()}, stubOfferHotelFinder{}, &mockAirlineRepo{}, airports)
 
 	res, err := h.Handle(context.Background(), getpublishedoffer.Query{UUID: o.UUID})
 
