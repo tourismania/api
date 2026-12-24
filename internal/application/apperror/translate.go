@@ -6,6 +6,7 @@ import (
 	"api/internal/domain/money"
 	"api/internal/domain/offer"
 	"api/internal/domain/offer/flight"
+	offerhotel "api/internal/domain/offer/hotel"
 	"api/internal/domain/user"
 	"errors"
 	"fmt"
@@ -45,6 +46,11 @@ func FromDomainError(err error) error {
 		errors.Is(err, flight.ErrAirlineRequired),
 		errors.Is(err, flight.ErrAirlineNotFound),
 		errors.Is(err, hotel.ErrRoomCategoryNameTaken),
+		errors.Is(err, offerhotel.ErrCheckOutNotAfterCheckIn),
+		errors.Is(err, offerhotel.ErrHotelNotFound),
+		errors.Is(err, offerhotel.ErrRoomCategoryNotFound),
+		errors.Is(err, offerhotel.ErrOfferHotelNotFound),
+		errors.Is(err, offerhotel.ErrDuplicateOfferHotelID),
 		errors.Is(err, money.ErrCurrencyUnsupported),
 		errors.Is(err, money.ErrAmountInvalid):
 		return fmt.Errorf("%w: %s", ErrValidation, err.Error())

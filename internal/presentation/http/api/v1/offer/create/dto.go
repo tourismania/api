@@ -15,10 +15,11 @@ import (
 // deliberately absent: it is always derived server-side from the
 // caller's own agency.
 type CreateOfferRequest struct {
-	Title       string        `json:"title"       validate:"required,max=200"`
-	Description string        `json:"description" validate:"max=5000"`
-	Status      string        `json:"status"      validate:"required,oneof=draft ready published"`
-	Flights     []FlightInput `json:"flights"     validate:"omitempty,dive"`
+	Title       string                 `json:"title"       validate:"required,max=200"`
+	Description string                 `json:"description" validate:"max=5000"`
+	Status      string                 `json:"status"      validate:"required,oneof=draft ready published"`
+	Hotels      []offerhttp.HotelInput `json:"hotels" validate:"omitempty,dive"`
+	Flights     []FlightInput          `json:"flights"     validate:"omitempty,dive"`
 }
 
 // FlightInput — один перелёт CreateOfferRequest: цена (десятичная строка, знаков
@@ -61,6 +62,7 @@ type FlightSegmentInput struct {
 // Normalize обрезает пробелы по краям номеров рейсов сегментов; вызывается
 // httpx.DecodeJSON до валидации, поэтому длина проверяется у обрезанного номера.
 func (r *CreateOfferRequest) Normalize() {
+	offerhttp.NormalizeHotels(r.Hotels)
 	for i := range r.Flights {
 		segs := r.Flights[i].Segments
 		for j := range segs {

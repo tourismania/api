@@ -22,7 +22,7 @@ func TestUpdateOffer_FlightsKeyAbsent_LeavesFlightsUntouched(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	newTitle := "New title"
 	_, err := h.Handle(context.Background(), updateoffer.Command{
@@ -41,7 +41,7 @@ func TestUpdateOffer_FlightsEmptySlice_ClearsFlights(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{sampleFlight("UUEE", "LFPG", time.Now())}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	empty := []updateoffer.FlightInput{}
 	_, err := h.Handle(context.Background(), updateoffer.Command{
@@ -62,7 +62,7 @@ func TestUpdateOffer_FlightsChanged_Replaces(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{sampleFlight("UUEE", "LFPG", base)}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	newFlights := []updateoffer.FlightInput{
 		{Price: "15000", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "EDDF", DepartureAt: base, ArrivalAt: base.Add(3 * time.Hour)}}},
@@ -85,7 +85,7 @@ func TestUpdateOffer_FlightsIdenticalToStored_IsNoOp(t *testing.T) {
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{sampleFlight("UUEE", "LFPG", base)}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	sameFlights := []updateoffer.FlightInput{
 		{Price: "15000", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: base, ArrivalAt: base.Add(2 * time.Hour)}}},
@@ -105,7 +105,7 @@ func TestUpdateOffer_InvalidFlightStructure_ReturnsValidationError(t *testing.T)
 	offers := &mockOfferRepo{findByUUIDOffer: existing}
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	flightMgr := flight.NewManager(&mockOfferFlightRepo{}, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	invalid := []updateoffer.FlightInput{{Price: "15000", Currency: "RUB"}}
 	_, err := h.Handle(context.Background(), updateoffer.Command{
@@ -126,7 +126,7 @@ func TestUpdateOffer_OnlyPriceChanged_UpdatesPricesKeepsFlights(t *testing.T) {
 	stored.ID = 31
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{stored}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	repriced := []updateoffer.FlightInput{
 		{Price: "17500", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: base, ArrivalAt: base.Add(2 * time.Hour)}}},
@@ -154,7 +154,7 @@ func TestUpdateOffer_OnlyCommentChanged_UpdatesDetailsKeepsFlights(t *testing.T)
 	stored.ManagerComment = "старый"
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{stored}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	recommented := []updateoffer.FlightInput{
 		{Price: "15000", Currency: "RUB", ManagerComment: "новый", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: base, ArrivalAt: base.Add(2 * time.Hour)}}},
@@ -178,7 +178,7 @@ func TestUpdateOffer_ManagerCommentControlChar_ReturnsFieldError_NothingChanged(
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	newTitle := "New"
 	invalid := []updateoffer.FlightInput{
@@ -209,7 +209,7 @@ func TestUpdateOffer_OnlyCabinClassChanged_UpdatesDetailsKeepsFlights(t *testing
 	stored.Price = mustMoney("15000", money.CodeRUB)
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{stored}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	reclassed := []updateoffer.FlightInput{
 		{Price: "15000", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: base, ArrivalAt: base.Add(2 * time.Hour), CabinClass: "business"}}},
@@ -240,7 +240,7 @@ func TestUpdateOffer_CabinClassOmitted_KeepsEmptyClass_IsNoOp(t *testing.T) {
 	stored.Price = mustMoney("15000", money.CodeRUB)
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{stored}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	same := []updateoffer.FlightInput{
 		{Price: "15000", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: base, ArrivalAt: base.Add(2 * time.Hour)}}},
@@ -263,7 +263,7 @@ func TestUpdateOffer_CabinClassInvalid_ReturnsFieldError_NothingChanged(t *testi
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	newTitle := "New"
 	invalid := []updateoffer.FlightInput{
@@ -294,7 +294,7 @@ func TestUpdateOffer_OnlyFlightNumberChanged_UpdatesDetailsKeepsFlights(t *testi
 	stored.Price = mustMoney("15000", money.CodeRUB)
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{stored}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	renumbered := []updateoffer.FlightInput{
 		{Price: "15000", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: base, ArrivalAt: base.Add(2 * time.Hour), FlightNumber: "su 1234"}}},
@@ -325,7 +325,7 @@ func TestUpdateOffer_FlightNumberOmitted_KeepsEmptyNumber_IsNoOp(t *testing.T) {
 	stored.Price = mustMoney("15000", money.CodeRUB)
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{stored}}
 	flightMgr := flight.NewManager(flightRepo, &mockAirportRepo{}, &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 
 	same := []updateoffer.FlightInput{
 		{Price: "15000", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{{AirlineID: sampleAirlineID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: base, ArrivalAt: base.Add(2 * time.Hour)}}},
@@ -346,7 +346,7 @@ func TestUpdateOffer_ChronologyInvalidByRealMoments_ReturnsValidationError(t *te
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: existing}, &mockAgencyRepo{})
 	flightRepo := &mockOfferFlightRepo{}
 	flightMgr := flight.NewManager(flightRepo, tzAirports(), &mockAirlineRepo{})
-	h := updateoffer.NewHandler(mgr, flightMgr, agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flightMgr, nil, agentUserFinder(5), noopTxManager{})
 	dep := time.Date(2026, 5, 14, 10, 0, 0, 0, time.UTC)
 
 	flights := []updateoffer.FlightInput{

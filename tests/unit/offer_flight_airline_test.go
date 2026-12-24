@@ -281,7 +281,7 @@ func TestCreateOffer_UnknownAirline_ValidationErrorNoWrite(t *testing.T) {
 	offers := &mockOfferRepo{storeID: 42}
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	flightRepo := &mockOfferFlightRepo{}
-	h := createoffer.NewHandler(mgr, flight.NewManager(flightRepo, &mockAirportRepo{}, testDirectory()), agentUserFinder(5), noopTxManager{})
+	h := createoffer.NewHandler(mgr, flight.NewManager(flightRepo, &mockAirportRepo{}, testDirectory()), nil, agentUserFinder(5), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title: "Title", Status: offer.StatusDraft,
@@ -301,7 +301,7 @@ func TestUpdateOffer_OnlyAirlineChanged_UpdatesDetailsKeepsFlights(t *testing.T)
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	stored := withAirlines(sampleFlight("UUEE", "LFPG", airlineBase), 31, aeroflot.ID)
 	flightRepo := &mockOfferFlightRepo{findByOfferIDFlights: []flight.Flight{stored}}
-	h := updateoffer.NewHandler(mgr, flight.NewManager(flightRepo, &mockAirportRepo{}, testDirectory()), agentUserFinder(5), noopTxManager{})
+	h := updateoffer.NewHandler(mgr, flight.NewManager(flightRepo, &mockAirportRepo{}, testDirectory()), nil, agentUserFinder(5), noopTxManager{})
 
 	flights := []updateoffer.FlightInput{{Price: "15000", Currency: "RUB", Segments: []updateoffer.FlightSegmentInput{
 		{AirlineID: airline.UnknownID, DepartureAirportICAO: "UUEE", ArrivalAirportICAO: "LFPG", DepartureAt: airlineBase, ArrivalAt: airlineBase.Add(2 * time.Hour)},
@@ -331,7 +331,7 @@ func TestGetOffer_SegmentAirlines_OneQueryAndFullData(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
 	airlines := testDirectory()
-	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: airlineCardFlights()}, airlines, &mockAirportRepo{}, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: airlineCardFlights()}, stubOfferHotelFinder{}, airlines, &mockAirportRepo{}, userRecordWithAgency(7))
 
 	res, err := h.Handle(context.Background(), getoffer.Query{UUID: o.UUID})
 
@@ -354,7 +354,7 @@ func TestGetOffer_NoFlights_NoAirlineQuery(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
 	airlines := testDirectory()
-	h := getoffer.NewHandler(mgr, stubFlightFinder{}, airlines, &mockAirportRepo{}, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{}, stubOfferHotelFinder{}, airlines, &mockAirportRepo{}, userRecordWithAgency(7))
 
 	_, err := h.Handle(context.Background(), getoffer.Query{UUID: o.UUID})
 
@@ -366,7 +366,7 @@ func TestGetOffer_SegmentAirlineMissingInDirectory_NonValidationError(t *testing
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
 	stored := []flight.Flight{withAirlines(sampleFlight("UUEE", "LFPG", airlineBase), 11, 777)}
-	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: stored}, testDirectory(), &mockAirportRepo{}, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: stored}, stubOfferHotelFinder{}, testDirectory(), &mockAirportRepo{}, userRecordWithAgency(7))
 
 	_, err := h.Handle(context.Background(), getoffer.Query{UUID: o.UUID})
 
@@ -378,7 +378,7 @@ func TestGetOffer_SegmentAirlineMissingInDirectory_NonValidationError(t *testing
 func TestGetPublishedOffer_SegmentAirlines_Returned(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusPublished}
 	airlines := testDirectory()
-	h := getpublishedoffer.NewHandler(stubOfferFinder{offer: o}, stubFlightFinder{flights: airlineCardFlights()}, airlines, &mockAirportRepo{})
+	h := getpublishedoffer.NewHandler(stubOfferFinder{offer: o}, stubFlightFinder{flights: airlineCardFlights()}, stubOfferHotelFinder{}, airlines, &mockAirportRepo{})
 
 	res, err := h.Handle(context.Background(), getpublishedoffer.Query{UUID: o.UUID})
 
@@ -392,7 +392,7 @@ func TestGetPublishedOffer_SegmentAirlines_Returned(t *testing.T) {
 func TestGetPublishedOffer_NoFlights_NoAirlineQuery(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusPublished}
 	airlines := testDirectory()
-	h := getpublishedoffer.NewHandler(stubOfferFinder{offer: o}, stubFlightFinder{}, airlines, &mockAirportRepo{})
+	h := getpublishedoffer.NewHandler(stubOfferFinder{offer: o}, stubFlightFinder{}, stubOfferHotelFinder{}, airlines, &mockAirportRepo{})
 
 	_, err := h.Handle(context.Background(), getpublishedoffer.Query{UUID: o.UUID})
 

@@ -84,6 +84,7 @@ func toResponse(res getoffer.Result) OfferResponse {
 		CreatedAt:   res.CreatedAt,
 		UpdatedAt:   res.UpdatedAt,
 		Flights:     toFlightResponses(res.Flights),
+		Hotels:      offerhttp.ToHotelResponses(res.Hotels),
 	}
 }
 

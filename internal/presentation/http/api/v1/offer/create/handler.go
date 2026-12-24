@@ -1,6 +1,7 @@
 package createofferhttp
 
 import (
+	offerhttp "api/internal/presentation/http/api/v1/offer"
 	"errors"
 	"net/http"
 
@@ -61,6 +62,7 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 		Description:     req.Description,
 		Status:          offer.Status(req.Status),
 		Flights:         toFlightInputs(req.Flights),
+		Hotels:          offerhttp.ToHotelInputs(req.Hotels),
 		CurrentUserUUID: currentUserUUID,
 	})
 	if err != nil {

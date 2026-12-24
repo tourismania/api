@@ -303,7 +303,7 @@ func TestOffersHTTP_PublicCard_ContainsAirline(t *testing.T) {
 	e.create(t, nonstopWithAirline(fmt.Sprint(aeroflotID)))
 	published := *e.offers.found
 	published.Status = offer.StatusPublished
-	publicUC := getpublishedoffer.NewHandler(&stubOfferRepo{found: &published}, e.flights, e.airlines, stubAirportRepo{})
+	publicUC := getpublishedoffer.NewHandler(&stubOfferRepo{found: &published}, e.flights, stubOfferHotelFinder{}, e.airlines, stubAirportRepo{})
 	r := newOffersTestRouterWithAirlines(newTestJWTService(t), e.offers, stubUserFinder{}, publicUC, e.flights, e.airlines)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/public/offers/"+e.offerID.String(), nil)

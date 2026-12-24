@@ -19,7 +19,7 @@ func TestUpdateOffer_RoleAgent_OwnAgency_AppliesChanges(t *testing.T) {
 	offers := &mockOfferRepo{findByUUIDOffer: existing}
 	mgr := offer.NewManager(offers, &mockAgencyRepo{})
 	users := user.NewFinder(stubUserFinder{record: &user.Record{ID: 9, AgencyID: 5, Roles: []string{string(user.RoleAgent)}}})
-	h := updateoffer.NewHandler(mgr, noFlightManager(), users, noopTxManager{})
+	h := updateoffer.NewHandler(mgr, noFlightManager(), nil, users, noopTxManager{})
 
 	newTitle := "New title"
 	_, err := h.Handle(context.Background(), updateoffer.Command{
@@ -36,7 +36,7 @@ func TestUpdateOffer_DifferentAgency_ReturnsNotFound(t *testing.T) {
 	existing := &offer.Offer{UUID: uuid.New(), AgencyID: 1, Title: "Old", Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: existing}, &mockAgencyRepo{})
 	users := user.NewFinder(stubUserFinder{record: &user.Record{ID: 9, AgencyID: 5, Roles: []string{string(user.RoleAgent)}}})
-	h := updateoffer.NewHandler(mgr, noFlightManager(), users, noopTxManager{})
+	h := updateoffer.NewHandler(mgr, noFlightManager(), nil, users, noopTxManager{})
 
 	newTitle := "New title"
 	_, err := h.Handle(context.Background(), updateoffer.Command{
@@ -52,7 +52,7 @@ func TestUpdateOffer_RoleUser_ReturnsInsufficientRole(t *testing.T) {
 	existing := &offer.Offer{UUID: uuid.New(), AgencyID: 5, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: existing}, &mockAgencyRepo{})
 	users := user.NewFinder(stubUserFinder{record: &user.Record{ID: 9, AgencyID: 5, Roles: []string{string(user.RoleUser)}}})
-	h := updateoffer.NewHandler(mgr, noFlightManager(), users, noopTxManager{})
+	h := updateoffer.NewHandler(mgr, noFlightManager(), nil, users, noopTxManager{})
 
 	newTitle := "New title"
 	_, err := h.Handle(context.Background(), updateoffer.Command{

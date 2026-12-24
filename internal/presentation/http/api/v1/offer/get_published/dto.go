@@ -17,14 +17,15 @@ import (
 // (audit-only, internal) and no status (this endpoint only ever returns
 // published offers).
 type OfferResponse struct {
-	ID          int              `json:"id"`
-	UUID        uuid.UUID        `json:"uuid"`
-	Title       string           `json:"title"`
-	Description string           `json:"description"`
-	AgencyID    int              `json:"agency_id"`
-	CreatedAt   time.Time        `json:"created_at"`
-	UpdatedAt   time.Time        `json:"updated_at"`
-	Flights     []FlightResponse `json:"flights"`
+	ID          int                       `json:"id"`
+	UUID        uuid.UUID                 `json:"uuid"`
+	Title       string                    `json:"title"`
+	Description string                    `json:"description"`
+	AgencyID    int                       `json:"agency_id"`
+	CreatedAt   time.Time                 `json:"created_at"`
+	UpdatedAt   time.Time                 `json:"updated_at"`
+	Hotels      []offerhttp.HotelResponse `json:"hotels"`
+	Flights     []FlightResponse          `json:"flights"`
 }
 
 // FlightResponse is a computed projection of one of the offer's flights.

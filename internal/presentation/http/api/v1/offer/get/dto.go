@@ -12,16 +12,17 @@ import (
 
 // OfferResponse is the public projection of a single offer.
 type OfferResponse struct {
-	ID          int              `json:"id"`
-	UUID        uuid.UUID        `json:"uuid"`
-	Title       string           `json:"title"`
-	Description string           `json:"description"`
-	AgencyID    int              `json:"agency_id"`
-	CreatedBy   int              `json:"created_by"`
-	Status      string           `json:"status"`
-	CreatedAt   time.Time        `json:"created_at"`
-	UpdatedAt   time.Time        `json:"updated_at"`
-	Flights     []FlightResponse `json:"flights"`
+	ID          int                       `json:"id"`
+	UUID        uuid.UUID                 `json:"uuid"`
+	Title       string                    `json:"title"`
+	Description string                    `json:"description"`
+	AgencyID    int                       `json:"agency_id"`
+	CreatedBy   int                       `json:"created_by"`
+	Status      string                    `json:"status"`
+	CreatedAt   time.Time                 `json:"created_at"`
+	UpdatedAt   time.Time                 `json:"updated_at"`
+	Hotels      []offerhttp.HotelResponse `json:"hotels"`
+	Flights     []FlightResponse          `json:"flights"`
 }
 
 // FlightResponse is a computed projection of one of the offer's flights.

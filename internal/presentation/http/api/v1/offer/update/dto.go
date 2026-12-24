@@ -16,10 +16,11 @@ import (
 // follows the same nil-vs-present convention: absent means untouched,
 // present (including []) fully replaces the offer's flights.
 type UpdateOfferRequest struct {
-	Title       *string        `json:"title"       validate:"omitempty,max=200"`
-	Description *string        `json:"description" validate:"omitempty,max=5000"`
-	Status      *string        `json:"status"      validate:"omitempty,oneof=draft ready published"`
-	Flights     *[]FlightInput `json:"flights"     validate:"omitempty,dive"`
+	Title       *string                 `json:"title"       validate:"omitempty,max=200"`
+	Description *string                 `json:"description" validate:"omitempty,max=5000"`
+	Status      *string                 `json:"status"      validate:"omitempty,oneof=draft ready published"`
+	Hotels      *[]offerhttp.HotelInput `json:"hotels" validate:"omitempty,dive"`
+	Flights     *[]FlightInput          `json:"flights"     validate:"omitempty,dive"`
 }
 
 // FlightInput — один перелёт UpdateOfferRequest: цена (десятичная строка, знаков
@@ -62,6 +63,9 @@ type FlightSegmentInput struct {
 // Normalize обрезает пробелы по краям номеров рейсов сегментов; вызывается
 // httpx.DecodeJSON до валидации, поэтому длина проверяется у обрезанного номера.
 func (r *UpdateOfferRequest) Normalize() {
+	if r.Hotels != nil {
+		offerhttp.NormalizeHotels(*r.Hotels)
+	}
 	if r.Flights == nil {
 		return
 	}

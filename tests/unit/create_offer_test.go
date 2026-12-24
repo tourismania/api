@@ -19,7 +19,7 @@ func TestCreateOffer_RoleAgent_CreatesUnderCallerAgency(t *testing.T) {
 	agencies := &mockAgencyRepo{findByIDAgency: activeAgency(5)}
 	mgr := offer.NewManager(offers, agencies)
 	users := user.NewFinder(stubUserFinder{record: &user.Record{ID: 9, AgencyID: 5, Roles: []string{string(user.RoleAgent)}}})
-	h := createoffer.NewHandler(mgr, noFlightManager(), users, noopTxManager{})
+	h := createoffer.NewHandler(mgr, noFlightManager(), nil, users, noopTxManager{})
 
 	res, err := h.Handle(context.Background(), createoffer.Command{
 		Title:           "Title",
@@ -38,7 +38,7 @@ func TestCreateOffer_RoleUser_ReturnsInsufficientRole(t *testing.T) {
 	offers := &mockOfferRepo{}
 	mgr := offer.NewManager(offers, &mockAgencyRepo{findByIDAgency: activeAgency(5)})
 	users := user.NewFinder(stubUserFinder{record: &user.Record{ID: 9, AgencyID: 5, Roles: []string{string(user.RoleUser)}}})
-	h := createoffer.NewHandler(mgr, noFlightManager(), users, noopTxManager{})
+	h := createoffer.NewHandler(mgr, noFlightManager(), nil, users, noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:           "Title",
@@ -52,7 +52,7 @@ func TestCreateOffer_RoleUser_ReturnsInsufficientRole(t *testing.T) {
 
 func TestCreateOffer_ActorNotFound_ReturnsUnauthenticated(t *testing.T) {
 	mgr := offer.NewManager(&mockOfferRepo{}, &mockAgencyRepo{})
-	h := createoffer.NewHandler(mgr, noFlightManager(), noUserFound(), noopTxManager{})
+	h := createoffer.NewHandler(mgr, noFlightManager(), nil, noUserFound(), noopTxManager{})
 
 	_, err := h.Handle(context.Background(), createoffer.Command{
 		Title:           "Title",

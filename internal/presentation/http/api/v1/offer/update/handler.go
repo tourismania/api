@@ -1,6 +1,7 @@
 package updateofferhttp
 
 import (
+	offerhttp "api/internal/presentation/http/api/v1/offer"
 	"errors"
 	"net/http"
 
@@ -77,12 +78,19 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 		flights = &converted
 	}
 
+	var hotels *[]updateoffer.HotelInput
+	if req.Hotels != nil {
+		converted := offerhttp.ToHotelInputs(*req.Hotels)
+		hotels = &converted
+	}
+
 	res, err := h.useCase.Handle(r.Context(), updateoffer.Command{
 		UUID:            id,
 		Title:           req.Title,
 		Description:     req.Description,
 		Status:          status,
 		Flights:         flights,
+		Hotels:          hotels,
 		CurrentUserUUID: currentUserUUID,
 	})
 	if err != nil {

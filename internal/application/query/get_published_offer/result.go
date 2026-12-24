@@ -2,6 +2,7 @@ package getpublishedoffer
 
 import (
 	"api/internal/application/helpers"
+	"api/internal/application/offerhotel"
 	"time"
 
 	"github.com/google/uuid"
@@ -18,7 +19,11 @@ type Result struct {
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 	Flights     []FlightResult
+	Hotels      []HotelResult
 }
+
+// HotelResult — общая проекция отеля для обеих карточек оффера.
+type HotelResult = offerhotel.Result
 
 // FlightResult — уже вычисленная проекция одного перелёта offer'а:
 // суммарная длительность и пересадки посчитаны здесь, в Application-

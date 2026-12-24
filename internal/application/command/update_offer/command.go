@@ -4,6 +4,7 @@ package updateoffer
 
 import (
 	"api/internal/application/helpers"
+	"api/internal/application/offerhotel"
 	"api/internal/domain/offer"
 
 	"github.com/google/uuid"
@@ -15,6 +16,9 @@ type FlightInput = helpers.FlightInput
 
 // FlightSegmentInput — DTO одного сегмента перелёта, см. helpers.FlightSegmentInput.
 type FlightSegmentInput = helpers.FlightSegmentInput
+
+// HotelInput — общая форма позиции для создания и изменения оффера.
+type HotelInput = offerhotel.Input
 
 // Command represents the intent to partially update an existing offer.
 // Only non-nil fields are applied. The caller is identified only by
@@ -30,6 +34,9 @@ type Command struct {
 	// перелётов оффера. flight.Manager сравнивает его с сохранённым и, если
 	// изменилась только цена, обновляет только её.
 	Flights *[]FlightInput
+
+	// Hotels — nil сохраняет прежний набор, пустой срез удаляет все позиции.
+	Hotels *[]HotelInput
 
 	CurrentUserUUID uuid.UUID
 }

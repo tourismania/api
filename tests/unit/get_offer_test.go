@@ -1,6 +1,8 @@
 package unit_test
 
 import (
+	"api/internal/domain/money"
+	"api/internal/domain/offer/hotel"
 	"context"
 	"testing"
 	"time"
@@ -44,7 +46,7 @@ func noUserFound() *user.Finder {
 func TestGetOffer_MatchingAgency_SeesDraftOffer(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
 
 	res, err := h.Handle(context.Background(), getoffer.Query{
 		UUID: o.UUID,
@@ -57,7 +59,7 @@ func TestGetOffer_MatchingAgency_SeesDraftOffer(t *testing.T) {
 func TestGetOffer_MatchingAgency_SeesPublishedOffer(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusPublished}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
 
 	res, err := h.Handle(context.Background(), getoffer.Query{
 		UUID: o.UUID,
@@ -70,7 +72,7 @@ func TestGetOffer_MatchingAgency_SeesPublishedOffer(t *testing.T) {
 func TestGetOffer_DifferentAgency_DraftOffer_NotFound(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(1))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(1))
 
 	_, err := h.Handle(context.Background(), getoffer.Query{
 		UUID: o.UUID,
@@ -85,7 +87,7 @@ func TestGetOffer_DifferentAgency_PublishedOffer_StillNotFound(t *testing.T) {
 	// cross-agency published reads separately, with no identity at all.
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusPublished}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(1))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(1))
 
 	_, err := h.Handle(context.Background(), getoffer.Query{
 		UUID: o.UUID,
@@ -96,7 +98,7 @@ func TestGetOffer_DifferentAgency_PublishedOffer_StillNotFound(t *testing.T) {
 
 func TestGetOffer_NotFound_ReturnsErrNotFound(t *testing.T) {
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: nil}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(1))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(1))
 
 	_, err := h.Handle(context.Background(), getoffer.Query{
 		UUID: uuid.New(),
@@ -107,7 +109,7 @@ func TestGetOffer_NotFound_ReturnsErrNotFound(t *testing.T) {
 
 func TestGetOffer_ActorNotFound_ReturnsErrUnauthenticated(t *testing.T) {
 	mgr := offer.NewManager(&mockOfferRepo{}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, noUserFound())
+	h := getoffer.NewHandler(mgr, stubFlightFinder{}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, noUserFound())
 
 	_, err := h.Handle(context.Background(), getoffer.Query{
 		UUID: uuid.New(),
@@ -132,7 +134,7 @@ func flightNumberFlight() flight.Flight {
 func TestGetOffer_SegmentFlightNumber_ReturnedIncludingEmpty(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: []flight.Flight{flightNumberFlight()}}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: []flight.Flight{flightNumberFlight()}}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
 
 	res, err := h.Handle(context.Background(), getoffer.Query{UUID: o.UUID})
 
@@ -146,7 +148,7 @@ func TestGetOffer_SegmentFlightNumber_ReturnedIncludingEmpty(t *testing.T) {
 func TestGetOffer_SegmentCabinClass_ReturnedIncludingEmpty(t *testing.T) {
 	o := &offer.Offer{UUID: uuid.New(), AgencyID: 7, Status: offer.StatusDraft}
 	mgr := offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{})
-	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: []flight.Flight{cabinClassFlight()}}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
+	h := getoffer.NewHandler(mgr, stubFlightFinder{flights: []flight.Flight{cabinClassFlight()}}, stubOfferHotelFinder{}, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
 
 	res, err := h.Handle(context.Background(), getoffer.Query{UUID: o.UUID})
 
@@ -155,4 +157,31 @@ func TestGetOffer_SegmentCabinClass_ReturnedIncludingEmpty(t *testing.T) {
 	require.Len(t, res.Flights[0].Segments, 2)
 	assert.Equal(t, "business", res.Flights[0].Segments[0].CabinClass)
 	assert.Equal(t, "", res.Flights[0].Segments[1].CabinClass)
+}
+
+func TestGetOffer_ProjectsOwnHotelFields(t *testing.T) {
+	o := &offer.Offer{ID: 1, UUID: uuid.New(), AgencyID: 7, Status: offer.StatusPublished}
+	h := validOfferHotel()
+	h.ID, h.HotelID, h.RoomCategoryID = 9, 10, 11
+	h.Address = "Адрес оффера"
+	price, err := money.Parse("45000", "RUB")
+	require.NoError(t, err)
+	fee, err := money.Parse("15", "USD")
+	require.NoError(t, err)
+	h.Price, h.ServiceFee = price, &fee
+	positions := stubOfferHotelFinder{hotels: []hotel.Hotel{h}}
+	handler := getoffer.NewHandler(offer.NewManager(&mockOfferRepo{findByUUIDOffer: o}, &mockAgencyRepo{}), stubFlightFinder{}, positions, &mockAirlineRepo{}, &mockAirportRepo{}, userRecordWithAgency(7))
+	got, err := handler.Handle(context.Background(), getoffer.Query{UUID: o.UUID, CurrentUserUUID: uuid.New()})
+	require.NoError(t, err)
+	require.Len(t, got.Hotels, 1)
+	row := got.Hotels[0]
+	require.Equal(t, h.ID, row.ID)
+	require.Equal(t, h.HotelID, row.HotelID)
+	require.Equal(t, h.RoomCategoryID, row.RoomCategoryID)
+	require.Equal(t, "Адрес оффера", row.Address)
+	require.Zero(t, row.Stars)
+	require.Equal(t, "45000.00", row.Price)
+	require.Equal(t, "15.00", *row.ServiceFee)
+	require.Equal(t, "USD", *row.ServiceFeeCurrency)
+	require.Equal(t, []string{}, row.PhotoURLs)
 }
