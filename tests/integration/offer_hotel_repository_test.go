@@ -27,7 +27,7 @@ func TestOfferHotelRepository_RoundTripReorderAndRollback(t *testing.T) {
 	dir := pgrepo.NewHotelRepository(q)
 	repo := pgrepo.NewOfferHotelRepository(q)
 	tx := pgtxmanager.New(pool)
-	manager := hotel.NewManager(repo, dir)
+	saver := hotel.NewSaver(repo, dir)
 	price, err := money.Parse("45000.50", "RUB")
 	require.NoError(t, err)
 	fee, err := money.Parse("15", "USD")
@@ -49,7 +49,7 @@ func TestOfferHotelRepository_RoundTripReorderAndRollback(t *testing.T) {
 		}
 	}
 	require.NoError(t, tx.WithinTx(ctx, func(txCtx context.Context) error {
-		return manager.SaveForOffer(txCtx, offerID, agencyID, []hotel.Input{newFor(first), newFor(second)})
+		return saver.SaveForOffer(txCtx, offerID, agencyID, []hotel.Input{newFor(first), newFor(second)})
 	}))
 	rows, err := repo.FindByOfferID(ctx, offerID)
 	require.NoError(t, err)
@@ -64,7 +64,7 @@ func TestOfferHotelRepository_RoundTripReorderAndRollback(t *testing.T) {
 	}
 
 	require.NoError(t, tx.WithinTx(ctx, func(txCtx context.Context) error {
-		return manager.SaveForOffer(txCtx, offerID, agencyID, []hotel.Input{{Hotel: rows[1]}, {Hotel: rows[0]}})
+		return saver.SaveForOffer(txCtx, offerID, agencyID, []hotel.Input{{Hotel: rows[1]}, {Hotel: rows[0]}})
 	}))
 	reordered, err := repo.FindByOfferID(ctx, offerID)
 	require.NoError(t, err)
@@ -74,7 +74,7 @@ func TestOfferHotelRepository_RoundTripReorderAndRollback(t *testing.T) {
 	third := first
 	third.Name = "Откат"
 	require.ErrorIs(t, tx.WithinTx(ctx, func(txCtx context.Context) error {
-		if err := manager.SaveForOffer(txCtx, offerID, agencyID, []hotel.Input{newFor(third)}); err != nil {
+		if err := saver.SaveForOffer(txCtx, offerID, agencyID, []hotel.Input{newFor(third)}); err != nil {
 			return err
 		}
 		return rollback

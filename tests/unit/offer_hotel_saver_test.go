@@ -88,15 +88,15 @@ func (f *offerHotelDirectoryFake) InsertRoomCategory(_ context.Context, c direct
 	return 100 + len(f.addedCategories), nil
 }
 
-func TestOfferHotelManager_MatchesIDsAndCreatesDirectoryRecords(t *testing.T) {
+func TestOfferHotelSaver_MatchesIDsAndCreatesDirectoryRecords(t *testing.T) {
 	repo := &offerHotelRepositoryFake{saved: []hotel.Hotel{
 		{ID: 1, HotelID: 5, RoomCategoryID: 10},
 		{ID: 2, HotelID: 5, RoomCategoryID: 10},
 		{ID: 3, HotelID: 5, RoomCategoryID: 10},
 	}}
 	dir := &offerHotelDirectoryFake{hotels: []directory.Hotel{{ID: 5, AgencyID: 1}}}
-	m := hotel.NewManager(repo, dir)
-	require.NoError(t, m.SaveForOffer(context.Background(), 31, 1, []hotel.Input{
+	saver := hotel.NewSaver(repo, dir)
+	require.NoError(t, saver.SaveForOffer(context.Background(), 31, 1, []hotel.Input{
 		{Hotel: repo.saved[1]},
 		{NewHotel: &directory.Hotel{Name: "Отель"}, NewRoomCategory: &directory.RoomCategory{Name: "Suite"}},
 		{Hotel: repo.saved[0], NewRoomCategory: &directory.RoomCategory{Name: "Deluxe"}},
@@ -118,7 +118,7 @@ func TestOfferHotelManager_MatchesIDsAndCreatesDirectoryRecords(t *testing.T) {
 	require.Equal(t, 5, dir.addedCategories[1].HotelID)
 }
 
-func TestOfferHotelManager_InvalidSetMakesNoWrites(t *testing.T) {
+func TestOfferHotelSaver_InvalidSetMakesNoWrites(t *testing.T) {
 	existing := hotel.Input{Hotel: hotel.Hotel{ID: 1, HotelID: 5, RoomCategoryID: 10}}
 	category := func(name string) hotel.Input {
 		return hotel.Input{Hotel: hotel.Hotel{HotelID: 5}, NewRoomCategory: &directory.RoomCategory{Name: name}}
@@ -143,7 +143,7 @@ func TestOfferHotelManager_InvalidSetMakesNoWrites(t *testing.T) {
 				hotels:     []directory.Hotel{{ID: 5, AgencyID: 1}, {ID: 7, AgencyID: 2}},
 				categories: []directory.RoomCategory{{ID: 10, HotelID: 5, Name: "Standard"}, {ID: 11, HotelID: 7}},
 			}
-			err := hotel.NewManager(repo, dir).SaveForOffer(context.Background(), 31, 1, tt.inputs)
+			err := hotel.NewSaver(repo, dir).SaveForOffer(context.Background(), 31, 1, tt.inputs)
 			require.ErrorIs(t, err, tt.err)
 			require.Empty(t, repo.inserted)
 			require.Empty(t, repo.updated)

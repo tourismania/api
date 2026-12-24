@@ -1,4 +1,4 @@
-package offerhttp
+package httpx
 
 import (
 	"bytes"
@@ -7,11 +7,16 @@ import (
 	"time"
 )
 
-const localDateLayout = "2006-01-02"
+const localDateLayout = time.DateOnly
 
 // LocalDate — календарная дата без времени и часового пояса.
 type LocalDate struct {
 	date time.Time
+}
+
+// NewLocalDate берёт календарную дату в часовом поясе исходного значения и возвращает её в UTC.
+func NewLocalDate(value time.Time) LocalDate {
+	return LocalDate{date: time.Date(value.Year(), value.Month(), value.Day(), 0, 0, 0, 0, time.UTC)}
 }
 
 // Time возвращает полночь указанной даты в UTC.

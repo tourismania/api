@@ -1,7 +1,6 @@
 package updateofferhttp
 
 import (
-	"api/internal/application/helpers"
 	offerhttp "api/internal/presentation/http/api/v1/offer"
 	"errors"
 	"net/http"
@@ -79,7 +78,7 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 		flights = &converted
 	}
 
-	var hotels *[]helpers.OfferHotelInput
+	var hotels *[]updateoffer.HotelInput
 	if req.Hotels != nil {
 		converted := offerhttp.ToHotelInputs(*req.Hotels)
 		hotels = &converted

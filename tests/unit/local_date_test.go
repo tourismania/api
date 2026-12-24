@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	offerhttp "api/internal/presentation/http/api/v1/offer"
+	"api/internal/presentation/http/httpx"
 
 	"github.com/stretchr/testify/require"
 )
 
-func TestOfferLocalDate_JSON(t *testing.T) {
-	var date offerhttp.LocalDate
+func TestLocalDate_JSON(t *testing.T) {
+	var date httpx.LocalDate
 	require.NoError(t, json.Unmarshal([]byte(`"2026-05-14"`), &date))
 	require.Equal(t, time.Date(2026, 5, 14, 0, 0, 0, 0, time.UTC), date.Time())
 	encoded, err := json.Marshal(date)
@@ -26,4 +26,10 @@ func TestOfferLocalDate_JSON(t *testing.T) {
 		require.ErrorContains(t, err, "invalid date value:")
 		require.ErrorContains(t, err, "(expected YYYY-MM-DD)")
 	}
+}
+
+func TestNewLocalDate_PreservesCalendarDay(t *testing.T) {
+	local := time.Date(2026, time.May, 14, 0, 15, 0, 0, time.FixedZone("UTC+3", 3*60*60))
+	got := httpx.NewLocalDate(local)
+	require.Equal(t, time.Date(2026, time.May, 14, 0, 0, 0, 0, time.UTC), got.Time())
 }

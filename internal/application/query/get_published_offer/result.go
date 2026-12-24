@@ -2,6 +2,7 @@ package getpublishedoffer
 
 import (
 	"api/internal/application/helpers"
+	"api/internal/application/offerhotel"
 	"time"
 
 	"github.com/google/uuid"
@@ -10,7 +11,6 @@ import (
 // Result is the application-layer view of a published offer returned to
 // the presentation layer.
 type Result struct {
-	Hotels      []helpers.HotelResult
 	ID          int
 	UUID        uuid.UUID
 	Title       string
@@ -19,7 +19,11 @@ type Result struct {
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 	Flights     []FlightResult
+	Hotels      []HotelResult
 }
+
+// HotelResult — общая проекция отеля для обеих карточек оффера.
+type HotelResult = offerhotel.Result
 
 // FlightResult — уже вычисленная проекция одного перелёта offer'а:
 // суммарная длительность и пересадки посчитаны здесь, в Application-

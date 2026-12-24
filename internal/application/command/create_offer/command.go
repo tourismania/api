@@ -4,6 +4,7 @@ package createoffer
 
 import (
 	"api/internal/application/helpers"
+	"api/internal/application/offerhotel"
 	"api/internal/domain/offer"
 
 	"github.com/google/uuid"
@@ -15,6 +16,9 @@ type FlightInput = helpers.FlightInput
 
 // FlightSegmentInput — DTO одного сегмента перелёта, см. helpers.FlightSegmentInput.
 type FlightSegmentInput = helpers.FlightSegmentInput
+
+// HotelInput — общая форма позиции для создания и изменения оффера.
+type HotelInput = offerhotel.Input
 
 // Command represents the intent to publish a new offer under the
 // caller's own agency. The request body never carries agency_id: the
@@ -31,7 +35,7 @@ type Command struct {
 	Flights []FlightInput
 
 	// Hotels — Отели для нового оффера в порядке запроса.
-	Hotels []helpers.OfferHotelInput
+	Hotels []HotelInput
 
 	CurrentUserUUID uuid.UUID
 }

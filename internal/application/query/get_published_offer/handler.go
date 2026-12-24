@@ -2,6 +2,7 @@ package getpublishedoffer
 
 import (
 	"api/internal/application/helpers"
+	"api/internal/application/offerhotel"
 	"api/internal/domain/airline"
 	"api/internal/domain/airport"
 	"api/internal/domain/offer"
@@ -39,7 +40,7 @@ type AirportFinder = helpers.AirportFinder
 // Handler fetches a single offer and only ever returns it if published —
 // draft/ready offers are reported as not found, regardless of agency.
 type Handler struct {
-	hotels   helpers.HotelFinder
+	hotels   offerhotel.Finder
 	offers   OfferFinder
 	flights  FlightFinder
 	airlines AirlineFinder
@@ -47,7 +48,7 @@ type Handler struct {
 }
 
 // NewHandler constructs the handler.
-func NewHandler(offers OfferFinder, flights FlightFinder, hotels helpers.HotelFinder, airlines AirlineFinder, airports AirportFinder) *Handler {
+func NewHandler(offers OfferFinder, flights FlightFinder, hotels offerhotel.Finder, airlines AirlineFinder, airports AirportFinder) *Handler {
 	return &Handler{offers: offers, flights: flights, hotels: hotels, airlines: airlines, airports: airports}
 }
 
@@ -80,7 +81,7 @@ func (h *Handler) Handle(ctx context.Context, q Query) (Result, error) {
 	}
 
 	return Result{
-		Hotels:      helpers.ToHotelResults(hotels),
+		Hotels:      offerhotel.ToResults(hotels),
 		ID:          found.ID,
 		UUID:        found.UUID,
 		Title:       found.Title,

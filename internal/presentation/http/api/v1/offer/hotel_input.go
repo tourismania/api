@@ -3,7 +3,8 @@ package offerhttp
 import (
 	"strings"
 
-	"api/internal/application/helpers"
+	"api/internal/application/offerhotel"
+	"api/internal/presentation/http/httpx"
 )
 
 // HotelInput — позиция с собственными полями. Отель и категория задаются
@@ -23,8 +24,8 @@ type HotelInput struct {
 	RoomName           string                `json:"room_name" validate:"max=200" example:"Family Suite"`
 	RoomDescription    string                `json:"room_description" validate:"max=2000"`
 	RoomPhotoURLs      []string              `json:"room_photo_urls" validate:"max=20,dive,max=2000"`
-	CheckIn            LocalDate             `json:"check_in" validate:"required" swaggertype:"string" format:"date" example:"2026-05-14"`
-	CheckOut           LocalDate             `json:"check_out" validate:"required" swaggertype:"string" format:"date" example:"2026-05-17"`
+	CheckIn            httpx.LocalDate       `json:"check_in" validate:"required" swaggertype:"string" format:"date" example:"2026-05-14"`
+	CheckOut           httpx.LocalDate       `json:"check_out" validate:"required" swaggertype:"string" format:"date" example:"2026-05-17"`
 	Price              string                `json:"price" validate:"required" example:"45000.00"`
 	Currency           string                `json:"currency" validate:"required" example:"RUB"`
 	ServiceFee         string                `json:"service_fee" validate:"required_with=ServiceFeeCurrency" example:"15.00"`
@@ -63,10 +64,10 @@ func NormalizeHotels(hotels []HotelInput) {
 }
 
 // ToHotelInputs переводит проверенное тело запроса в команду.
-func ToHotelInputs(hotels []HotelInput) []helpers.OfferHotelInput {
-	out := make([]helpers.OfferHotelInput, 0, len(hotels))
+func ToHotelInputs(hotels []HotelInput) []offerhotel.Input {
+	out := make([]offerhotel.Input, 0, len(hotels))
 	for _, h := range hotels {
-		input := helpers.OfferHotelInput{
+		input := offerhotel.Input{
 			ID: h.ID, HotelID: h.HotelID, RoomCategoryID: h.RoomCategoryID,
 			Name: h.Name, Stars: *h.Stars, Address: h.Address, Description: h.Description, PhotoURLs: h.PhotoURLs,
 			RoomName: h.RoomName, RoomDescription: h.RoomDescription, RoomPhotoURLs: h.RoomPhotoURLs,
@@ -75,12 +76,12 @@ func ToHotelInputs(hotels []HotelInput) []helpers.OfferHotelInput {
 			ManagerComment: h.ManagerComment,
 		}
 		if n := h.NewHotel; n != nil {
-			input.NewHotel = &helpers.NewHotelInput{
+			input.NewHotel = &offerhotel.NewHotelInput{
 				Name: n.Name, Stars: *n.Stars, Address: n.Address, Description: n.Description, PhotoURLs: n.PhotoURLs,
 			}
 		}
 		if n := h.NewRoomCategory; n != nil {
-			input.NewRoomCategory = &helpers.NewRoomCategoryInput{
+			input.NewRoomCategory = &offerhotel.NewRoomCategoryInput{
 				Name: n.Name, Description: n.Description, PhotoURLs: n.PhotoURLs,
 			}
 		}

@@ -15,21 +15,21 @@ type Input struct {
 	NewRoomCategory *directory.RoomCategory
 }
 
-// Manager приводит сохранённые позиции к набору из запроса.
-type Manager struct {
+// Saver приводит сохранённые позиции к набору из запроса.
+type Saver struct {
 	positions Repository
 	directory directory.Repository
 }
 
-// NewManager подключает хранилища позиций и справочника.
-func NewManager(positions Repository, hotels directory.Repository) *Manager {
-	return &Manager{positions: positions, directory: hotels}
+// NewSaver подключает хранилища позиций и справочника.
+func NewSaver(positions Repository, hotels directory.Repository) *Saver {
+	return &Saver{positions: positions, directory: hotels}
 }
 
 // SaveForOffer сохраняет полный набор позиций. Вызывается в транзакции
 // оффера после записи его строки, которая сериализует обновления набора.
-func (m *Manager) SaveForOffer(ctx context.Context, offerID, agencyID int, inputs []Input) error {
-	existing, err := m.positions.FindByOfferID(ctx, offerID)
+func (s *Saver) SaveForOffer(ctx context.Context, offerID, agencyID int, inputs []Input) error {
+	existing, err := s.positions.FindByOfferID(ctx, offerID)
 	if err != nil {
 		return err
 	}
@@ -53,7 +53,7 @@ func (m *Manager) SaveForOffer(ctx context.Context, offerID, agencyID int, input
 		seen[id] = true
 	}
 
-	if err := m.checkReferences(ctx, agencyID, inputs, saved); err != nil {
+	if err := s.checkReferences(ctx, agencyID, inputs, saved); err != nil {
 		return err
 	}
 
@@ -64,7 +64,7 @@ func (m *Manager) SaveForOffer(ctx context.Context, offerID, agencyID int, input
 		if input.NewHotel != nil {
 			newHotel := *input.NewHotel
 			newHotel.AgencyID = agencyID
-			h.HotelID, err = m.directory.Insert(ctx, newHotel)
+			h.HotelID, err = s.directory.Insert(ctx, newHotel)
 			if err != nil {
 				return err
 			}
@@ -72,15 +72,15 @@ func (m *Manager) SaveForOffer(ctx context.Context, offerID, agencyID int, input
 		if input.NewRoomCategory != nil {
 			category := *input.NewRoomCategory
 			category.HotelID = h.HotelID
-			h.RoomCategoryID, err = m.directory.InsertRoomCategory(ctx, category)
+			h.RoomCategoryID, err = s.directory.InsertRoomCategory(ctx, category)
 			if err != nil {
 				return err
 			}
 		}
 		if h.ID == 0 {
-			err = m.positions.Insert(ctx, h)
+			err = s.positions.Insert(ctx, h)
 		} else {
-			err = m.positions.Update(ctx, h)
+			err = s.positions.Update(ctx, h)
 		}
 		if err != nil {
 			return err
@@ -94,12 +94,12 @@ func (m *Manager) SaveForOffer(ctx context.Context, offerID, agencyID int, input
 		}
 	}
 	if len(deleted) > 0 {
-		return m.positions.Delete(ctx, offerID, deleted)
+		return s.positions.Delete(ctx, offerID, deleted)
 	}
 	return nil
 }
 
-func (m *Manager) checkReferences(ctx context.Context, agencyID int, inputs []Input, saved map[int]Hotel) error {
+func (s *Saver) checkReferences(ctx context.Context, agencyID int, inputs []Input, saved map[int]Hotel) error {
 	var hotelIDs, categoryIDs []int
 	for _, input := range inputs {
 		if sameReference(input, saved) {
@@ -117,7 +117,7 @@ func (m *Manager) checkReferences(ctx context.Context, agencyID int, inputs []In
 
 	hotels := make(map[int]bool, len(hotelIDs))
 	if len(hotelIDs) > 0 {
-		found, err := m.directory.FindByIDsAndAgency(ctx, hotelIDs, agencyID)
+		found, err := s.directory.FindByIDsAndAgency(ctx, hotelIDs, agencyID)
 		if err != nil {
 			return err
 		}
@@ -127,7 +127,7 @@ func (m *Manager) checkReferences(ctx context.Context, agencyID int, inputs []In
 	}
 	categories := make(map[int]int, len(categoryIDs))
 	if len(categoryIDs) > 0 {
-		found, err := m.directory.FindRoomCategoriesByIDs(ctx, categoryIDs)
+		found, err := s.directory.FindRoomCategoriesByIDs(ctx, categoryIDs)
 		if err != nil {
 			return err
 		}
@@ -154,7 +154,7 @@ func (m *Manager) checkReferences(ctx context.Context, agencyID int, inputs []In
 
 		names, ok := namesByHotel[h.HotelID]
 		if !ok {
-			found, err := m.directory.ListRoomCategories(ctx, h.HotelID)
+			found, err := s.directory.ListRoomCategories(ctx, h.HotelID)
 			if err != nil {
 				return err
 			}

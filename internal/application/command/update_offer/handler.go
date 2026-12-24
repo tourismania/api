@@ -35,17 +35,17 @@ type UseCase interface {
 type Handler struct {
 	offerManager       *offer.Manager
 	offerFlightManager *flight.Manager
-	offerHotelManager  *hotel.Manager
+	offerHotelSaver    *hotel.Saver
 	userFinder         *user.Finder
 	txManager          txmanager.TxManager
 }
 
 // NewHandler constructs the handler.
-func NewHandler(offerManager *offer.Manager, offerFlightManager *flight.Manager, offerHotelManager *hotel.Manager, userFinder *user.Finder, txManager txmanager.TxManager) *Handler {
+func NewHandler(offerManager *offer.Manager, offerFlightManager *flight.Manager, offerHotelSaver *hotel.Saver, userFinder *user.Finder, txManager txmanager.TxManager) *Handler {
 	return &Handler{
 		offerManager:       offerManager,
 		offerFlightManager: offerFlightManager,
-		offerHotelManager:  offerHotelManager,
+		offerHotelSaver:    offerHotelSaver,
 		userFinder:         userFinder,
 		txManager:          txManager,
 	}
@@ -86,7 +86,7 @@ func (h *Handler) Handle(ctx context.Context, cmd Command) (Result, error) {
 			}
 		}
 		if cmd.Hotels != nil {
-			if err := h.offerHotelManager.SaveForOffer(txCtx, offer.ID, offer.AgencyID, hotels); err != nil {
+			if err := h.offerHotelSaver.SaveForOffer(txCtx, offer.ID, offer.AgencyID, hotels); err != nil {
 				return err
 			}
 		}

@@ -2,45 +2,16 @@ package helpers
 
 import (
 	"errors"
-	"time"
 
 	"api/internal/application/apperror"
+	"api/internal/application/offerhotel"
 	directory "api/internal/domain/hotel"
 	"api/internal/domain/money"
 	"api/internal/domain/offer/hotel"
 )
 
-// OfferHotelInput — данные позиции и ссылки или новые записи справочника.
-type OfferHotelInput struct {
-	ID, HotelID, RoomCategoryID    *int
-	NewHotel                       *NewHotelInput
-	NewRoomCategory                *NewRoomCategoryInput
-	Name                           string
-	Stars                          int
-	Address, Description           string
-	RoomName, RoomDescription      string
-	ManagerComment                 string
-	CheckIn, CheckOut              time.Time
-	Price, Currency                string
-	ServiceFee, ServiceFeeCurrency string
-	PhotoURLs, RoomPhotoURLs       []string
-}
-
-// NewHotelInput — поля новой записи справочника.
-type NewHotelInput struct {
-	Name, Address, Description string
-	Stars                      int
-	PhotoURLs                  []string
-}
-
-// NewRoomCategoryInput — поля новой категории номера.
-type NewRoomCategoryInput struct {
-	Name, Description string
-	PhotoURLs         []string
-}
-
 // BuildOfferHotels проверяет позиции и новые записи до открытия транзакции.
-func BuildOfferHotels(inputs []OfferHotelInput) ([]hotel.Input, error) {
+func BuildOfferHotels(inputs []offerhotel.Input) ([]hotel.Input, error) {
 	out := make([]hotel.Input, 0, len(inputs))
 	for _, in := range inputs {
 		h, err := buildOfferHotel(in)
@@ -52,7 +23,7 @@ func BuildOfferHotels(inputs []OfferHotelInput) ([]hotel.Input, error) {
 	return out, nil
 }
 
-func buildOfferHotel(in OfferHotelInput) (hotel.Input, error) {
+func buildOfferHotel(in offerhotel.Input) (hotel.Input, error) {
 	if in.ID != nil && *in.ID <= 0 {
 		return hotel.Input{}, hotel.ErrOfferHotelNotFound
 	}

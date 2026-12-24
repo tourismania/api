@@ -1,4 +1,4 @@
-package helpers
+package offerhotel
 
 import (
 	"context"
@@ -7,13 +7,13 @@ import (
 	"api/internal/domain/offer/hotel"
 )
 
-// HotelFinder читает сохранённые позиции одного оффера.
-type HotelFinder interface {
+// Finder читает сохранённые позиции одного оффера.
+type Finder interface {
 	FindByOfferID(ctx context.Context, offerID int) ([]hotel.Hotel, error)
 }
 
-// HotelResult — поля сохранённой позиции без данных справочника.
-type HotelResult struct {
+// Result — поля сохранённой позиции без данных справочника.
+type Result struct {
 	ID                 int
 	HotelID            int
 	RoomCategoryID     int
@@ -34,16 +34,16 @@ type HotelResult struct {
 	ManagerComment     string
 }
 
-// ToHotelResults переводит позиции в значения для карточки.
-func ToHotelResults(hotels []hotel.Hotel) []HotelResult {
-	out := make([]HotelResult, 0, len(hotels))
+// ToResults переводит позиции в значения для карточки.
+func ToResults(hotels []hotel.Hotel) []Result {
+	out := make([]Result, 0, len(hotels))
 	for _, h := range hotels {
 		var fee, feeCurrency *string
 		if h.ServiceFee != nil {
 			amount, currency := h.ServiceFee.String(), h.ServiceFee.Currency.Code
 			fee, feeCurrency = &amount, &currency
 		}
-		out = append(out, HotelResult{
+		out = append(out, Result{
 			ID:                 h.ID,
 			HotelID:            h.HotelID,
 			RoomCategoryID:     h.RoomCategoryID,
